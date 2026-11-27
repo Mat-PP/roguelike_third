@@ -1,0 +1,45 @@
+#ifndef APP_H
+#define APP_H
+
+#include "game.h"
+
+typedef enum{
+    ACTION_DEFAULT,
+
+    ACTION_NEW_GAME,
+    ACTION_CONTINUE_GAME,
+    ACTION_ENTER_SAVES_MENU,
+
+    ACTION_SELECT_1,
+    ACTION_SELECT_2,
+    ACTION_SELECT_3,
+    ACTION_SELECT_4,
+    ACTION_SELECT_5,
+
+    ACTION_CREATE_SAVE,
+    ACTION_LOAD_SAVE,
+    ACTION_DELETE_SAVE,
+
+    ACTION_INTERACT,
+
+    ACTION_EXIT
+} Action;
+
+typedef enum{
+    SCENE_MAIN_MENU,
+    SCENE_GAME,
+    SCENE_SAVES
+} Scene;
+
+typedef struct{
+    bool isRunning;
+    Scene scene;
+
+    Game *game;
+} App;
+
+void app_init(App *app);
+void app_deinit(App *app);
+void app_run(App *app);
+
+#endif
