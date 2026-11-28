@@ -18,6 +18,8 @@ void ui_render_scene_main_menu(void){
     mvprintw(2, 1, "[C] Продолжить игру");
     mvprintw(3, 1, "[S] Сохранения");
     mvprintw(4, 1, "[X] Выйти");
+
+    mvprintw(2, 26, ">~-=<ПОДЗЕМЕЛЬЯ>=-~<");
 }
 
 void ui_render_scene_game(Game *game){
@@ -34,6 +36,7 @@ void ui_render_scene_game(Game *game){
     }    
 
     mvprintw(6, 1, "Уровень %d", game->player.level);
+    mvprintw(6, 11, "Опыт %d", game->player.experience);
     mvprintw(7, 1, "Здоровье %d/%d", game->player.hp_curr, game->player.hp_max+game->player.hp_bonus);
     mvprintw(8, 1, "Сила %d", game->player.strength+game->player.strength_bonus);
 
@@ -54,7 +57,7 @@ void ui_render_scene_game(Game *game){
         mvprintw(10, 1, "Монстр");
         mvprintw(11, 1, "Уровень %d", game->room.monster->level);
         mvprintw(12, 1, "Здоровье %d", game->room.monster->hp);
-        mvprintw(13, 1, "Сила %d", game->room.monster->hp);
+        mvprintw(13, 1, "Сила %d", game->room.monster->strength);
 
         if (game->player.hp_curr != 0){
             mvprintw(15, 1, "[C] Атаковать");
