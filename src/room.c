@@ -6,8 +6,8 @@
 
 void room_gen(Room *room){
     srand(time(NULL));
-    int r = rand() % 3;
-    if (r == 2){
+    int r = rand() % 4;
+    if (r >= 2){
         room->monster = malloc(sizeof *room->monster);
         if (room->monster == NULL){
             perror("[ERROR] Fail in monster allocation");

@@ -4,6 +4,7 @@
 #include <stddef.h> //for NULL
 #include <stdio.h> //for perror
 #include <stdlib.h> //for free
+#include <math.h> //for round
 
 void app_init(App *app){
     app->isRunning = true;
@@ -58,6 +59,9 @@ void app_update_scene_main_menu(App* app, Action action){
         }
         app->scene = SCENE_GAME;
     break;
+
+    case ACTION_DEFAULT:
+    break;
     }
 }
 
@@ -68,24 +72,68 @@ void app_update_scene_game(Scene *scene, Game *game, Action action){
     break;
 
     case ACTION_INTERACT:
-        if  (game->player.hp_curr == 0){
+        if  (game->player.hpCurr == 0){
             break;
         }
         if (game->room.monster != NULL){
             game_combat(&game->player, &game->room.monster);
+            if (game->player.experience >= (game->player.level + 1) * 10){
+                //формула опыта для нового уровня: 10 оп для 1, 20 оп для 2
+                game->player.level += 1;
+                game->player.experience = 0;
+                *scene = SCENE_GAME_PLAYER_LEVEL_UP;
+            }
         }
         else if(game->room.chest != NULL){
-            game->player.hp_curr += game->room.chest->chestHeel;
-            if (game->player.hp_curr >= game->player.hp_max + game->player.hp_bonus){
-                game->player.hp_curr = game->player.hp_max + game->player.hp_bonus;
-            }
-            free(game->room.chest);
-            game->room.chest = NULL;
+            *scene = SCENE_GAME_CHEST;
         }
         else if(game->room.chest == NULL && game->room.monster == NULL){
             if (game->room.room_number < MAX_ROOM_NUMBER){
                 room_gen(&game->room);
                 game->room.room_number += 1;
+            }
+        }
+    break;
+
+    case ACTION_DEFAULT:
+    break;
+    }
+}
+
+void app_update_scene_game_player_level_up(Scene *scene, Player *player, Action action){
+    switch (action){
+    case ACTION_UPGRADE_HP:
+        player->hpBase = (int)round((float)player->hpBase * PLAYER_HP_UPGRADE_MULT);
+    break;
+    case ACTION_UPGRADE_STRENGTH:
+        player->strengthBase = (int)round((float)player->strengthBase * PLAYER_STRENGTH_UPGRADE_MULT);
+    break;
+    case ACTION_UPGRADE_CAPACITY:
+        player->capacityBase += PLAYER_CAPACITY_UPGRADE_VALUE;
+    break;
+
+    case ACTION_DEFAULT:
+        return;
+    break;
+    }
+    *scene = SCENE_GAME;
+}
+
+void app_update_scene_game_chest(Scene *scene, Player *player, Chest **chest_ptr, Action action){
+    Chest *chest = *chest_ptr;
+    switch (action){
+    case ACTION_EXIT:
+        free(*chest_ptr);
+        *chest_ptr = NULL;
+        *scene = SCENE_GAME;
+    break;
+
+    case ACTION_DRINK:
+        if (chest->chestHeel > 0 ){
+            player->hpCurr += chest->chestHeel;
+            chest->chestHeel = 0;
+            if (player->hpCurr >= player->hpBase + player->hpBonus){
+                player->hpCurr = player->hpBase + player->hpBonus;
             }
         }
     break;
@@ -101,6 +149,13 @@ void app_update(App *app, Action action){
     case SCENE_GAME:
         app_update_scene_game(&app->scene, app->game, action);
     break;
+
+    case SCENE_GAME_PLAYER_LEVEL_UP:
+        app_update_scene_game_player_level_up(&app->scene, &app->game->player, action);
+    break;
+
+    case SCENE_GAME_CHEST:
+        app_update_scene_game_chest(&app->scene, &app->game->player, &app->game->room.chest, action);
     }
 }
 

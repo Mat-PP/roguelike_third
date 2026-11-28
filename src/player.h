@@ -6,18 +6,22 @@
 #define PLAYER_INIT_STRENGTH 1
 #define PLAYER_INIT_CAPACITY 1
 
+#define PLAYER_HP_UPGRADE_MULT 1.5
+#define PLAYER_STRENGTH_UPGRADE_MULT 1.5
+#define PLAYER_CAPACITY_UPGRADE_VALUE 1
+
 #include "amulet.h"
 
 typedef struct{
     int level;
     int experience;
-    int hp_max;
-    int hp_bonus;
-    int hp_curr;
-    int strength;
-    int strength_bonus;
-    int capacity;
-    int capacity_bonus;
+    int hpBase;
+    int hpBonus;
+    int hpCurr;
+    int strengthBase;
+    int strengthBonus;
+    int capacityBase;
+    int capacityBonus;
 
     Amulet inventory[INVENTORY_SIZE];
 } Player;

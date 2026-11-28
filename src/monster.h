@@ -4,7 +4,7 @@
 typedef struct{
     int level;
     int hp;
-    int strength;
+    int strengthBase;
     int experience;
 } Monster;
 

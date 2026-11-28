@@ -1,5 +1,5 @@
 FLAGS = -MMD #MMD - generates .d containing headers
-LIBS = -lncursesw #...w for russian letters
+LIBS = -lncursesw -lm #...w for russian letters; math
 
 SRC = $(wildcard src/*.c) #wildcard - find all
 OBJ = $(patsubst src/%.c,build/%.o,$(SRC)) #all .o with .c names
@@ -14,4 +14,4 @@ build/%.o: src/%.c
 -include $(OBJ:.o=.d) #tells Make to read headers
 
 clean:
-	rm -f $(OBJ) $(OBJ:.o=.d) roguelike
+	rm -f $(OBJ) $(OBJ:.o=.d) ./build -r roguelike

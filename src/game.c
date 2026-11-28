@@ -14,7 +14,7 @@ void game_init(Game *game){
 void game_combat(Player *player, Monster **monster_ptr){
     Monster *monster = *monster_ptr;
 
-    monster->hp -= (rand() % 6 + 1) * (player->strength + player->strength_bonus);
+    monster->hp -= (rand() % 6 + 1) * (player->strengthBase + player->strengthBonus);
     if (monster->hp <= 0){
         player->experience += monster->experience;
         free(monster);
@@ -22,8 +22,8 @@ void game_combat(Player *player, Monster **monster_ptr){
         return;
     }
 
-    player->hp_curr -= (rand() % 6 + 1) * monster->strength;
-    if (player->hp_curr <= 0){
-        player->hp_curr = 0;
+    player->hpCurr -= (rand() % 6 + 1) * monster->strengthBase;
+    if (player->hpCurr <= 0){
+        player->hpCurr = 0;
     }
 }

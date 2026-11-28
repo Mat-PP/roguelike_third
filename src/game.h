@@ -1,7 +1,7 @@
 #ifndef GAME_H
 #define GAME_H
 
-#define MAX_ROOM_NUMBER 10
+#define MAX_ROOM_NUMBER 20
 
 #include "player.h"
 #include "room.h"
