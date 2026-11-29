@@ -20,7 +20,8 @@ void ui_render_scene_main_menu(void){
     mvprintw(3, 1, "[S] Сохранения");
     mvprintw(4, 1, "[X] Выйти");
 
-    mvprintw(2, 26, ">~-=<ПОДЗЕМЕЛЬЯ>=-~<");
+    mvprintw(2, 26, "  >~-=<ПОДЗЕМЕЛЬЯ>=-~<");
+    mvprintw(3, 26, "old school roleplay game");
 }
 
 void ui_render_scene_game(Game *game){
@@ -71,7 +72,7 @@ void ui_render_scene_game(Game *game){
 
 void ui_render_scene_game_player_level_up(Player *player){
     mvprintw(1, 1, "Новый уровень! Уровень %d -> %d", player->level - 1, player->level);
-    mvprintw(3, 1, "Доступно улучшение характеристики. Выберите.");
+    mvprintw(3, 1, "Доступно улучшение базовых значений характеристик. Выберите.");
     mvprintw(5, 1, "[1] Здоровье %d -> %d",
         player->hpBase, (int)round((float)player->hpBase * PLAYER_HP_UPGRADE_MULT));
     mvprintw(6, 1, "[2] Сила %d -> %d",
@@ -80,11 +81,61 @@ void ui_render_scene_game_player_level_up(Player *player){
 }
 
 void ui_render_scene_game_chest(Player *player, Chest *chest){
-    mvprintw(1, 1, "Сундук");
-    if (chest->chestHeel > 0){
-        mvprintw(3, 1, "Зелье исцеления [C] Выпить");
+    mvprintw(1, 1, "Здоровье %d/%d", player->hpCurr, player->hpBase+player->hpBonus);
+    mvprintw(2, 1, "Сила %d", player->strengthBase+player->strengthBonus);
+    mvprintw(3, 1, "Грузоподъёмность %d", player->capacityBase+player->capacityBonus);
+
+    mvprintw(5, 1, "Инвентарь");
+
+    for (int i = 0; i < player->capacityBase + player->capacityBonus; i++){
+        mvprintw(7+i, 1, "%d свободный слот", i + 1);
     }
-    mvprintw(5, 1, "[X] Выйти");
+    if (player->inventory.count > 0){
+        AmuletNode *node = player->inventory.head;
+        int i = 0;
+        while (node != NULL){
+            mvprintw(7+i, 1, "%d Амулет здоровье +%d\% сила +%d\% грузоподъёмность +%d",
+                i+1, node->amulet.hpMultPercent, node->amulet.strengthMultPercent, node->amulet.capacityBonus);
+            node = node->next;
+            i++;
+        }
+    }
+
+    mvprintw(15, 1, "Суднук");
+
+    if (chest->chestHeel > 0){
+        mvprintw(17, 1, "Зелье исцеления +%d к здоровью [H] Выпить", chest->chestHeel);
+    }
+    
+    if (chest->chestStorage.count > 0){
+        AmuletNode *node = chest->chestStorage.head;
+        int i = 0;
+        while (node != NULL){
+            mvprintw(19+i, 1, "%d Амулет здоровье +%d\% сила +%d\% грузоподъёмность +%d",
+                i+1, node->amulet.hpMultPercent, node->amulet.strengthMultPercent, node->amulet.capacityBonus);
+            node = node->next;
+            i++;
+        }
+    }
+    if (chest->chestStorage.count > 0)
+        mvprintw(26, 1, "Чтобы взять предмет из сундука, выберите сундук [C], слот [цифра].");
+    if (player->inventory.count > 0)
+        mvprintw(27, 1, "Чтобы выбросить предмет из инвентаря, выберите инветарь [I], слот [цифра]");
+    
+    if (chest->storageChosen == INVENTORY){
+        mvprintw(28, 1, "Выбран инвентарь.");
+    }
+    else if (chest->storageChosen == CHEST){
+        mvprintw(28, 1, "Выбран сундук.");
+    }
+    if (chest->storageChosenSlot != -1){
+        mvprintw(28, 10, "Выбран слот %d", chest->storageChosenSlot);
+    }
+
+    if (chest->storageChosen == NO_STORAGE)
+        mvprintw(29, 1, "[X] Закрыть сундук и пойди дальше");
+    else
+        mvprintw(29, 1, "[X] Отменить выбор");
 }
 
 void ui_render(App *app){
@@ -150,9 +201,23 @@ Action ui_get_action(Scene scene){
     case SCENE_GAME_CHEST:
         if (key == 'x')
             return ACTION_EXIT;
-        if (key == 'c'){
+        if (key == 'h'){
             return ACTION_DRINK;
         }
+        if (key == 'c')
+            return ACTION_SELECT_CHEST;
+        if (key == 'i')
+            return ACTION_SELECT_INVENTORY;
+        if (key == '1')
+            return ACTION_SELECT_1;
+        if (key == '2')
+            return ACTION_SELECT_2;
+        if (key == '3')
+            return ACTION_SELECT_3;
+        if (key == '4')
+            return ACTION_SELECT_4;
+        if (key == '5')
+            return ACTION_SELECT_5;
     }
 }
 

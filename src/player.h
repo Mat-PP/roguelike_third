@@ -10,7 +10,7 @@
 #define PLAYER_STRENGTH_UPGRADE_MULT 1.5
 #define PLAYER_CAPACITY_UPGRADE_VALUE 1
 
-#include "amulet.h"
+#include "amulet_list.h"
 
 typedef struct{
     int level;
@@ -23,9 +23,10 @@ typedef struct{
     int capacityBase;
     int capacityBonus;
 
-    Amulet inventory[INVENTORY_SIZE];
+    AmuletList inventory;
 } Player;
 
 void player_spawn(Player *player);
+void player_apply_amulet_effects(Player *player);
 
 #endif

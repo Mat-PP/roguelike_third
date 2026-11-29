@@ -1,12 +1,21 @@
 #ifndef CHEST_H
 #define CHEST_H
 
-#include "amulet.h"
+#include "amulet_list.h"
 
 #define CHEST_SIZE 5
 
+typedef enum{
+    NO_STORAGE,
+    INVENTORY,
+    CHEST
+} StorageType;
+
 typedef struct{
-    Amulet chest[CHEST_SIZE];
+    AmuletList chestStorage;
+    int storageChosenSlot;
+    StorageType storageChosen;
+
     int chestHeel;
 } Chest;
 

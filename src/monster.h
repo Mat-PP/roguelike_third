@@ -8,6 +8,6 @@ typedef struct{
     int experience;
 } Monster;
 
-void monster_spawn(Monster *monster);
+void monster_spawn(Monster *monster, int room_number);
 
 #endif

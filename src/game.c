@@ -1,6 +1,7 @@
 #include "game.h"
 
 #include <stdlib.h> //NULL rand()
+#include <time.h>
 
 void game_init(Game *game){
     player_spawn(&game->player);
@@ -9,6 +10,8 @@ void game_init(Game *game){
     game->room.monster = NULL;
 
     room_gen(&game->room);
+
+    srand(time(NULL));
 }
 
 void game_combat(Player *player, Monster **monster_ptr){

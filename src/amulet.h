@@ -2,9 +2,11 @@
 #define AMULET_H
 
 typedef struct{
-    int hp_max_bonus;
-    int strength_max_bonus;
+    int hpMultPercent;
+    int strengthMultPercent;
+    int capacityBonus;
 } Amulet;
 
+void amulet_gen(Amulet *amulet);
 
 #endif
