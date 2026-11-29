@@ -7,7 +7,6 @@ void chest_gen(Chest *chest){
         chest->chestHeel=10;
 
     chest->storageChosen = NO_STORAGE;
-    chest->storageChosenSlot = -1;
     chest->chestStorage = (AmuletList){0};
 
     int numberOfAmulets = rand() % (CHEST_SIZE + 1);

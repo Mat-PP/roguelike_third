@@ -17,15 +17,10 @@ void app_init(App *app){
 
 void app_deinit(App *app){
     ui_deinit();
-    if (app->game != NULL){
-        if (app->game->room.monster != NULL){
-            free(app->game->room.monster);
-        }
-        if (app->game->room.chest != NULL){
-            free(app->game->room.chest);
-        }
-        free(app->game);
-    }
+    free(app->game->room.monster);
+    amulet_list_clear(&app->game->room.chest->chestStorage);
+    free(app->game->room.chest);
+    free(app->game);
 }
 
 void app_update_scene_main_menu(App* app, Action action){
@@ -88,6 +83,9 @@ void app_update_scene_game(Scene *scene, Game *game, Action action){
                 && game->room.chest == NULL
                 && rand() % 2){
                 game->room.chest = malloc(sizeof (Chest));
+                if (game->room.chest == NULL)
+                    break;
+                ui_message("У монстра был сундучок.");
                 chest_gen(game->room.chest);
             }
         }
@@ -120,7 +118,6 @@ void app_update_scene_game_player_level_up(Scene *scene, Player *player, Action 
     break;
 
     case ACTION_DEFAULT:
-        return;
     break;
     }
     player_apply_amulet_effects(player);
@@ -134,7 +131,6 @@ void app_update_scene_game_chest(Scene *scene, Player *player, Chest **chest_ptr
     case ACTION_EXIT:
         if (chest->storageChosen != NO_STORAGE){
             chest->storageChosen = NO_STORAGE;
-            chest->storageChosenSlot = -1;
             break;
         }
         amulet_list_clear(&chest->chestStorage);
@@ -167,40 +163,33 @@ void app_update_scene_game_chest(Scene *scene, Player *player, Chest **chest_ptr
     case ACTION_SELECT_3:
     case ACTION_SELECT_4:
     case ACTION_SELECT_5:
+        if (chest->storageChosen == NO_STORAGE)
+            break;
         int index = action - ACTION_SELECT_1;
         if (chest->storageChosen == INVENTORY){
-            if (index + 1 < player->inventory.count)
-                chest->storageChosenSlot = index;
+            if (index < player->inventory.count)
+                amulet_list_remove_node_with_index(&player->inventory, index);
         }
         else if (chest->storageChosen == CHEST){
-            if (index + 1 <= chest->chestStorage.count)
-                chest->storageChosenSlot = index;
+            if (index < chest->chestStorage.count){
+                if (player->inventory.count + 1 > INVENTORY_SIZE
+                    || player->inventory.count + 1 > player->capacityBase + player->capacityBonus){
+                    ui_message("Достигнуты пределы инветаря.");
+                    return;
+                }
+                Amulet amulet = *amulet_list_find_amulet_with_index(&chest->chestStorage, index);
+                amulet_list_add_start_amulet(&player->inventory, amulet);
+                amulet_list_remove_node_with_index(&chest->chestStorage, index);
+            }
         }
+
+        player_apply_amulet_effects(player);
+        chest->storageChosen = NO_STORAGE;
     break;
 
     case ACTION_DEFAULT:
-        return;
+    break;
     }
-
-    if (chest->storageChosenSlot == -1){
-        return;
-    }
-    if (chest->storageChosen == INVENTORY){
-        amulet_list_remove_node_with_index(&player->inventory, chest->storageChosenSlot);
-    }
-    else if (chest->storageChosen == CHEST){
-        if (player->inventory.count + 1 > INVENTORY_SIZE
-            || player->inventory.count + 1 > player->capacityBase + player->capacityBonus){
-            ui_message("Достигнуты пределы инветаря.");
-            return;
-        }
-        Amulet amulet = *amulet_list_find_amulet_with_index(&chest->chestStorage, chest->storageChosenSlot);
-        amulet_list_add_start_amulet(&player->inventory, amulet);
-        amulet_list_remove_node_with_index(&chest->chestStorage, chest->storageChosenSlot);
-    }
-    player_apply_amulet_effects(player);
-    chest->storageChosen = NO_STORAGE;
-    chest->storageChosenSlot = -1;
 }
 
 void app_update(App *app, Action action){

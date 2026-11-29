@@ -13,7 +13,6 @@ typedef enum{
 
 typedef struct{
     AmuletList chestStorage;
-    int storageChosenSlot;
     StorageType storageChosen;
 
     int chestHeel;

@@ -128,9 +128,6 @@ void ui_render_scene_game_chest(Player *player, Chest *chest){
     else if (chest->storageChosen == CHEST){
         mvprintw(28, 1, "Выбран сундук.");
     }
-    if (chest->storageChosenSlot != -1){
-        mvprintw(28, 10, "Выбран слот %d", chest->storageChosenSlot);
-    }
 
     if (chest->storageChosen == NO_STORAGE)
         mvprintw(29, 1, "[X] Закрыть сундук и пойди дальше");
