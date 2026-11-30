@@ -1,4 +1,5 @@
 #include "ui.h"
+#include "saves.h"
 
 #include <ncurses.h>
 #include <locale.h>
@@ -135,6 +136,27 @@ void ui_render_scene_game_chest(Player *player, Chest *chest){
         mvprintw(29, 1, "[X] Отменить выбор");
 }
 
+void ui_render_scene_saves(Saves *saves){
+    mvprintw(1, 1, "Сохранения");
+
+    mvprintw(3, 1, "Выберите слот. [S] сохранить [L] загрузить [D] удалить");
+
+    if (saves->selected != -1){
+        mvprintw(4, 1, "Выбран слот %d", saves->selected + 1);
+    }
+
+    for (int i = 0; i < SAVES_MAX_COUNT; i++){
+        if (saves->occupied[i] == true){
+            mvprintw(6+i, 1, "%d сохранение", i + 1);
+        }
+        else{
+            mvprintw(6+i, 1, "%d свободный слот", i + 1);
+        }
+    }
+
+    mvprintw(12, 1, "[X] Выйти");
+}
+
 void ui_render(App *app){
     erase();
     switch (app->scene){
@@ -152,6 +174,10 @@ void ui_render(App *app){
 
     case SCENE_GAME_CHEST:
         ui_render_scene_game_chest(&app->game->player, app->game->room.chest);
+    break;
+
+    case SCENE_SAVES:
+        ui_render_scene_saves(app->saves);
     break;
     }
     refresh();
@@ -198,9 +224,8 @@ Action ui_get_action(Scene scene){
     case SCENE_GAME_CHEST:
         if (key == 'x')
             return ACTION_EXIT;
-        if (key == 'h'){
+        if (key == 'h')
             return ACTION_DRINK;
-        }
         if (key == 'c')
             return ACTION_SELECT_CHEST;
         if (key == 'i')
@@ -215,6 +240,28 @@ Action ui_get_action(Scene scene){
             return ACTION_SELECT_4;
         if (key == '5')
             return ACTION_SELECT_5;
+    break;
+
+    case SCENE_SAVES:
+        if (key == 'x')
+            return ACTION_EXIT;
+        if (key == 's')
+            return ACTION_CREATE_SAVE;
+        if (key == 'l')
+            return ACTION_LOAD_SAVE;
+        if (key == 's')
+            return ACTION_DELETE_SAVE;
+        if (key == '1')
+            return ACTION_SELECT_1;
+        if (key == '2')
+            return ACTION_SELECT_2;
+        if (key == '3')
+            return ACTION_SELECT_3;
+        if (key == '4')
+            return ACTION_SELECT_4;
+        if (key == '5')
+            return ACTION_SELECT_5;
+    break;
     }
 }
 

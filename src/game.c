@@ -3,6 +3,22 @@
 #include <stdlib.h> //NULL rand()
 #include <time.h>
 
+void game_destroy(Game *game){
+    if (game == NULL)
+        return;
+    
+    amulet_list_clear(&game->player.inventory);
+
+    if (game->room.chest !=NULL){
+        amulet_list_clear(&game->room.chest->chestStorage);
+        free(game->room.chest);
+    }
+
+    free(game->room.monster);
+
+    free(game);
+}
+
 void game_init(Game *game){
     player_spawn(&game->player);
     game->room.room_number = 1;

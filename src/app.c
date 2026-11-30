@@ -11,16 +11,14 @@ void app_init(App *app){
     app->scene = SCENE_MAIN_MENU;
 
     app->game = NULL;
+    app->saves = NULL;
 
     ui_init();
 }
 
 void app_deinit(App *app){
     ui_deinit();
-    free(app->game->room.monster);
-    amulet_list_clear(&app->game->room.chest->chestStorage);
-    free(app->game->room.chest);
-    free(app->game);
+    game_destroy(app->game);
 }
 
 void app_update_scene_main_menu(App* app, Action action){
@@ -29,11 +27,8 @@ void app_update_scene_main_menu(App* app, Action action){
         app->isRunning = false;
     break;
     case ACTION_NEW_GAME:
-        if (app->game != NULL){
-            free(app->game); //destroy + free
-        }
+        game_destroy(app->game);
 
-        //заменить на гейм_инит с плэйер инит
         app->game = malloc(sizeof *app->game);
 
         if (app->game == NULL){
@@ -53,6 +48,16 @@ void app_update_scene_main_menu(App* app, Action action){
             break;
         }
         app->scene = SCENE_GAME;
+    break;
+
+    case ACTION_ENTER_SAVES_MENU:
+        app->saves = saves_create();
+        if (app->saves == NULL){
+            perror("[ERROR] Saves init error");
+            break;
+        }
+        saves_refresh(app->saves);
+        app->scene = SCENE_SAVES;
     break;
 
     case ACTION_DEFAULT:
@@ -118,7 +123,7 @@ void app_update_scene_game_player_level_up(Scene *scene, Player *player, Action 
     break;
 
     case ACTION_DEFAULT:
-    break;
+    return;
     }
     player_apply_amulet_effects(player);
     *scene = SCENE_GAME;
@@ -178,7 +183,10 @@ void app_update_scene_game_chest(Scene *scene, Player *player, Chest **chest_ptr
                     return;
                 }
                 Amulet amulet = *amulet_list_find_amulet_with_index(&chest->chestStorage, index);
-                amulet_list_add_start_amulet(&player->inventory, amulet);
+                if(!amulet_list_add_start_amulet(&player->inventory, amulet)){
+                    perror("[ERROR] Node was not allocated while amulet addition.");
+                    break;
+                }
                 amulet_list_remove_node_with_index(&chest->chestStorage, index);
             }
         }
@@ -188,6 +196,44 @@ void app_update_scene_game_chest(Scene *scene, Player *player, Chest **chest_ptr
     break;
 
     case ACTION_DEFAULT:
+    break;
+    }
+}
+
+void app_update_scene_saves(App *app, Action action){
+    switch (action){
+    case ACTION_EXIT:
+        saves_destroy(app->saves);
+        app->scene = SCENE_MAIN_MENU;
+    break;
+    case ACTION_SELECT_1:
+    case ACTION_SELECT_2:
+    case ACTION_SELECT_3:
+    case ACTION_SELECT_4:
+    case ACTION_SELECT_5:
+        int index = action - ACTION_SELECT_1;
+        if (index >= 0 && index < SAVES_MAX_COUNT)
+            app->saves->selected = index;
+        else
+            app->saves->selected = -1;
+    break;
+    case ACTION_CREATE_SAVE:
+        if (save_write(app->saves->selected, app->game))
+            saves_refresh(app->saves);
+        else
+            ui_message("Не удалось сохранить игру");
+    break;
+    case ACTION_LOAD_SAVE:
+        Game *load = save_read(app->saves->selected);
+        if (load == NULL){
+            perror("[ERROR] Game load error");
+            break;
+        }
+        game_destroy(app->game);
+        app->game = load;
+    break;
+    case ACTION_DELETE_SAVE:
+        save_remove(app->saves->selected);
     break;
     }
 }
@@ -208,6 +254,10 @@ void app_update(App *app, Action action){
 
     case SCENE_GAME_CHEST:
         app_update_scene_game_chest(&app->scene, &app->game->player, &app->game->room.chest, action);
+    break;
+    case SCENE_SAVES:
+        app_update_scene_saves(app, action);
+    break;
     }
 }
 

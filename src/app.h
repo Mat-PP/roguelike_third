@@ -2,6 +2,7 @@
 #define APP_H
 
 #include "game.h"
+#include "saves.h"
 
 typedef enum{
     ACTION_DEFAULT,
@@ -47,6 +48,7 @@ typedef struct{
     Scene scene;
 
     Game *game;
+    Saves *saves;
 } App;
 
 void app_init(App *app);
