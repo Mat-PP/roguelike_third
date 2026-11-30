@@ -19,7 +19,9 @@ void app_init(App *app){
 void app_deinit(App *app){
     ui_deinit();
     game_destroy(app->game);
+    app->game = NULL;
     saves_destroy(app->saves);
+    app->saves = NULL;
 }
 
 void app_update_scene_main_menu(App* app, Action action){
@@ -81,8 +83,8 @@ void app_update_scene_game(Scene *scene, Game *game, Action action){
             //ui_message("Вы ударили монстра. Монстр ударил вас.");
             if (game->player.experience >= (game->player.level + 1) * 10){
                 //формула опыта для нового уровня: 10 оп для 1, 20 оп для 2
+                game->player.experience -= (game->player.level + 1) * 10;
                 game->player.level += 1;
-                game->player.experience = 0;
                 *scene = SCENE_GAME_PLAYER_LEVEL_UP;
             }
             if (game->room.monster == NULL
@@ -205,6 +207,7 @@ void app_update_scene_saves(App *app, Action action){
     switch (action){
     case ACTION_EXIT:
         saves_destroy(app->saves);
+        app->saves = NULL;
         app->scene = SCENE_MAIN_MENU;
     break;
     case ACTION_SELECT_1:
@@ -227,6 +230,7 @@ void app_update_scene_saves(App *app, Action action){
         if (!save_write(app->saves->selected, app->game)){
             perror("[ERROR] Save creation error");
             ui_message("Не удалось сохранить игру");
+            break;
         }
 
         saves_refresh(app->saves);
@@ -258,6 +262,7 @@ void app_update_scene_saves(App *app, Action action){
     }
 }
 
+//реакция программы на действие пользователя
 void app_update(App *app, Action action){
     switch (app->scene){
     case SCENE_MAIN_MENU:

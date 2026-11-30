@@ -53,6 +53,6 @@ typedef struct{
 
 void app_init(App *app);
 void app_deinit(App *app);
-void app_run(App *app);
+void app_run(App *app); //основной цикл программы
 
 #endif

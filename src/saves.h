@@ -12,11 +12,11 @@ typedef struct{
 } Saves;
 
 Saves *saves_create();
-void saves_refresh(Saves *saves);
+void saves_refresh(Saves *saves); //обновить список файлов сохранений
 void saves_destroy(Saves *saves);
 
-bool save_write(int slot, Game *game);
-Game *save_read(int slot);
-bool save_remove(int slot);
+bool save_write(int slot, Game *game); //сделать сохранение
+Game *save_read(int slot); //загрузить сохранение
+bool save_remove(int slot); //удалить сохранение
 
 #endif

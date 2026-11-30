@@ -95,7 +95,7 @@ void ui_render_scene_game_chest(Player *player, Chest *chest){
         AmuletNode *node = player->inventory.head;
         int i = 0;
         while (node != NULL){
-            mvprintw(7+i, 1, "%d Амулет здоровье +%d\% сила +%d\% грузоподъёмность +%d",
+            mvprintw(7+i, 1, "%d Амулет здоровье +%d%% сила +%d%% грузоподъёмность +%d",
                 i+1, node->amulet.hpMultPercent, node->amulet.strengthMultPercent, node->amulet.capacityBonus);
             node = node->next;
             i++;
@@ -112,7 +112,7 @@ void ui_render_scene_game_chest(Player *player, Chest *chest){
         AmuletNode *node = chest->chestStorage.head;
         int i = 0;
         while (node != NULL){
-            mvprintw(19+i, 1, "%d Амулет здоровье +%d\% сила +%d\% грузоподъёмность +%d",
+            mvprintw(19+i, 1, "%d Амулет здоровье +%d%% сила +%d%% грузоподъёмность +%d",
                 i+1, node->amulet.hpMultPercent, node->amulet.strengthMultPercent, node->amulet.capacityBonus);
             node = node->next;
             i++;
@@ -199,7 +199,6 @@ Action ui_get_action(Scene scene){
             return ACTION_CONTINUE_GAME;
         if (key == 's')
             return ACTION_ENTER_SAVES_MENU;
-        return ACTION_DEFAULT;
     break;
 
     case SCENE_GAME:
@@ -218,7 +217,6 @@ Action ui_get_action(Scene scene){
             return ACTION_UPGRADE_STRENGTH;
         if (key == '3')
             return ACTION_UPGRADE_CAPACITY;
-        return ACTION_DEFAULT;
     break;
 
     case SCENE_GAME_CHEST:
@@ -263,6 +261,8 @@ Action ui_get_action(Scene scene){
             return ACTION_SELECT_5;
     break;
     }
+    
+    return ACTION_DEFAULT;
 }
 
 void ui_message(char *message){

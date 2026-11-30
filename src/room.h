@@ -10,6 +10,6 @@ typedef struct{
     Monster *monster;
 } Room;
 
-void room_gen(Room *room);
+void room_gen(Room *room); //сгенерировать комнатцу
 
 #endif

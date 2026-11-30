@@ -18,6 +18,6 @@ typedef struct{
     int chestHeel;
 } Chest;
 
-void chest_gen(Chest *chest);
+void chest_gen(Chest *chest); //сгенерировать сундук
 
 #endif

@@ -23,10 +23,6 @@ void player_apply_amulet_effects(Player *player){
     player->strengthBonus = 0;
     player->capacityBonus = 0;
 
-    if (player->inventory.count == 0){
-        return;
-    }
-
     AmuletNode *node = player->inventory.head;
 
     while (node != NULL){
@@ -35,5 +31,9 @@ void player_apply_amulet_effects(Player *player){
         if (player->capacityBase + player->capacityBonus + node->amulet.capacityBonus <= INVENTORY_SIZE)
             player->capacityBonus += node->amulet.capacityBonus;
         node = node->next;
+    }
+
+    if (player->hpCurr > player->hpBase + player->hpBonus){
+        player->hpCurr = player->hpBase + player->hpBonus;
     }
 }

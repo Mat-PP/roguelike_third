@@ -12,8 +12,8 @@ typedef struct{
 } Game;
 
 void game_destroy(Game *game);
-
 void game_init(Game *game);
-void game_combat(Player *player, Monster **monster);
+
+void game_combat(Player *player, Monster **monster); //логика боя
 
 #endif

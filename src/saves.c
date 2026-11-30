@@ -305,6 +305,8 @@ Saves *saves_create(){
 }
 
 void saves_destroy(Saves *saves){
+    if (saves == NULL)
+        return;
     free(saves);
 }
 
