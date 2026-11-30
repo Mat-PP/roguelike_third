@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <limits.h>
 #include <sys/stat.h> //mkdir
+#include <stdio.h>
 
 typedef struct{
     FILE *file;
@@ -223,8 +224,11 @@ FILE *open_save_file(int slot, bool reading){
 
     if (!reading)
         mkdir("saves", 0755);
+        //permissions in octal
+        //owner group others
+        //4 read 2 write 1 access
     
-    char path[64];
+    char path[SAVES_FILENAME_LENGTH];
 
     snprintf(
         path, sizeof path,
@@ -279,7 +283,7 @@ bool save_remove(int slot){
     if (slot < 0 || slot >= SAVES_MAX_COUNT)
         return false;
 
-    char path[64];
+    char path[SAVES_FILENAME_LENGTH];
 
     snprintf(
         path,

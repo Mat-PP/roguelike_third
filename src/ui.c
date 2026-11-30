@@ -150,7 +150,7 @@ void ui_render_scene_saves(Saves *saves){
             mvprintw(6+i, 1, "%d сохранение", i + 1);
         }
         else{
-            mvprintw(6+i, 1, "%d свободный слот", i + 1);
+            mvprintw(6+i, 1, "%d пусто", i + 1);
         }
     }
 
@@ -249,7 +249,7 @@ Action ui_get_action(Scene scene){
             return ACTION_CREATE_SAVE;
         if (key == 'l')
             return ACTION_LOAD_SAVE;
-        if (key == 's')
+        if (key == 'd')
             return ACTION_DELETE_SAVE;
         if (key == '1')
             return ACTION_SELECT_1;

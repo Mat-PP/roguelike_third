@@ -19,6 +19,7 @@ void app_init(App *app){
 void app_deinit(App *app){
     ui_deinit();
     game_destroy(app->game);
+    saves_destroy(app->saves);
 }
 
 void app_update_scene_main_menu(App* app, Action action){
@@ -218,22 +219,41 @@ void app_update_scene_saves(App *app, Action action){
             app->saves->selected = -1;
     break;
     case ACTION_CREATE_SAVE:
-        if (save_write(app->saves->selected, app->game))
-            saves_refresh(app->saves);
-        else
+        if (app->game == NULL){
+            ui_message("Нет активной игровой сессии");
+            break;
+        }
+
+        if (!save_write(app->saves->selected, app->game)){
+            perror("[ERROR] Save creation error");
             ui_message("Не удалось сохранить игру");
+        }
+
+        saves_refresh(app->saves);
+        app->saves->selected = -1;
+
+        ui_message("Игра сохранена");
     break;
     case ACTION_LOAD_SAVE:
         Game *load = save_read(app->saves->selected);
         if (load == NULL){
             perror("[ERROR] Game load error");
+            ui_message("Не удалось загрузить игру");
             break;
         }
+        ui_message("Игра загружена");
         game_destroy(app->game);
         app->game = load;
+        app->saves->selected = -1;
     break;
     case ACTION_DELETE_SAVE:
-        save_remove(app->saves->selected);
+        if(!save_remove(app->saves->selected)){
+            perror("[ERROR] Save delete error");
+            ui_message("Не удалось удалить сохранение");
+            break;
+        }
+        saves_refresh(app->saves);
+        app->saves->selected = -1;
     break;
     }
 }

@@ -3,9 +3,8 @@
 
 #include "game.h"
 
-#include <stdio.h>
-
 #define SAVES_MAX_COUNT 5
+#define SAVES_FILENAME_LENGTH 17
 
 typedef struct{
     bool occupied[SAVES_MAX_COUNT];

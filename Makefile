@@ -12,6 +12,7 @@ build/%.o: src/%.c
 	gcc $(FLAGS) -c $< -o $@ #$@ - target; $< - first dependency
 
 -include $(OBJ:.o=.d) #tells Make to read headers
+#- skip missing
 
 clean:
 	rm -f $(OBJ) $(OBJ:.o=.d) ./build -r roguelike
