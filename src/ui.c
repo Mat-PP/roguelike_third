@@ -5,14 +5,19 @@
 #include <locale.h>
 #include <math.h> //for round
 
-void ui_init(void){
+SCREEN *ui_create(void){
     setlocale(LC_ALL, "");
-    initscr();
+    SCREEN *screen = newterm(NULL, stdout, stdin);
+    if (screen == NULL) {
+        return NULL;
+    }
     curs_set(0);
+    return screen;
 }
 
-void ui_deinit(void){
+void ui_destroy(SCREEN *screen){
     endwin();
+    delscreen(screen);
 }
 
 void ui_render_scene_main_menu(void){
@@ -102,7 +107,7 @@ void ui_render_scene_game_chest(Player *player, Chest *chest){
         }
     }
 
-    mvprintw(15, 1, "Суднук");
+    mvprintw(15, 1, "Сундук");
 
     if (chest->chestHeel > 0){
         mvprintw(17, 1, "Зелье исцеления +%d к здоровью [H] Выпить", chest->chestHeel);

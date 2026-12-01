@@ -13,8 +13,12 @@ int main(){
 
     App app;
 
-    app_init(&app);
+    if(!app_init(&app)){
+        perror("[ERROR] Error during app init");
+        return -1;
+    }
     fprintf(stderr, "[INFO] App inited\n");
+
     app_run(&app);
     app_deinit(&app);
 

@@ -1,4 +1,5 @@
-FLAGS = -MMD #MMD - generates .d containing headers
+FLAGS = -MMD -g #MMD - generates .d containing headers
+#g generate debug info, for memory checkss
 LIBS = -lncursesw -lm #...w for russian letters; math
 
 SRC = $(wildcard src/*.c) #wildcard - find all

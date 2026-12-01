@@ -1,23 +1,27 @@
 #include "app.h"
 #include "ui.h"
 
-#include <stddef.h> //for NULL
 #include <stdio.h> //for perror
 #include <stdlib.h> //for free
 #include <math.h> //for round
 
-void app_init(App *app){
+bool app_init(App *app){
+    app->screen = ui_create();
+    if (app->screen == NULL){
+        return false;
+    }
+
     app->isRunning = true;
     app->scene = SCENE_MAIN_MENU;
 
     app->game = NULL;
     app->saves = NULL;
 
-    ui_init();
+    return true;
 }
 
 void app_deinit(App *app){
-    ui_deinit();
+    ui_destroy(app->screen);
     game_destroy(app->game);
     app->game = NULL;
     saves_destroy(app->saves);

@@ -3,8 +3,8 @@
 
 #include "app.h"
 
-void ui_init(void);
-void ui_deinit(void);
+SCREEN *ui_create(void);
+void ui_destroy(SCREEN *screen);
 
 void ui_render(App *app);
 Action ui_get_action(Scene scene);

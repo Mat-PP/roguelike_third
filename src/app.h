@@ -4,6 +4,8 @@
 #include "game.h"
 #include "saves.h"
 
+#include <ncurses.h>
+
 typedef enum{
     ACTION_DEFAULT,
 
@@ -44,6 +46,8 @@ typedef enum{
 } Scene;
 
 typedef struct{
+    SCREEN *screen;
+
     bool isRunning;
     Scene scene;
 
@@ -51,7 +55,7 @@ typedef struct{
     Saves *saves;
 } App;
 
-void app_init(App *app);
+bool app_init(App *app);
 void app_deinit(App *app);
 void app_run(App *app); //основной цикл программы
 
